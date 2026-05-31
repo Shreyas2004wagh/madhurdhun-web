@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Login } from './components/Login';
 
 interface User {
@@ -14,19 +14,18 @@ interface User {
 }
 
 function App() {
-  const [token, setToken] = useState<string | null>(null);
-  const [user, setUser] = useState<User | null>(null);
-  const [loginAction, setLoginAction] = useState<string | null>(null);
-
-  // Check for existing session on mount
-  useEffect(() => {
-    const storedToken = localStorage.getItem('token');
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem('token'));
+  const [user, setUser] = useState<User | null>(() => {
     const storedUser = localStorage.getItem('user');
-    if (storedToken && storedUser) {
-      setToken(storedToken);
-      setUser(JSON.parse(storedUser));
+    if (!storedUser) return null;
+
+    try {
+      return JSON.parse(storedUser) as User;
+    } catch {
+      return null;
     }
-  }, []);
+  });
+  const [loginAction, setLoginAction] = useState<string | null>(null);
 
   const handleLoginSuccess = (data: { token: string; user: User; action: string }) => {
     localStorage.setItem('token', data.token);

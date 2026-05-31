@@ -18,6 +18,23 @@ interface LoginProps {
   }) => void;
 }
 
+interface AuthResponse {
+  token: string;
+  user: {
+    id: string;
+    mobile: string;
+    role: string;
+    preferredGenres: string[];
+    profile: {
+      name: string;
+      bio: string;
+      avatar: string;
+    };
+  };
+  action: string;
+  message?: string;
+}
+
 export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
   const [mobile, setMobile] = useState('');
   const [otp, setOtp] = useState('');
@@ -25,7 +42,13 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [alert, setAlert] = useState<{ text: string; type: 'error' | 'success' } | null>(null);
 
-  const API_BASE = 'http://localhost:5000/api/auth';
+  const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '');
+
+  if (!API_BASE) {
+    throw new Error('VITE_API_BASE_URL is not set');
+  }
+
+  const getErrorMessage = (error: unknown) => (error instanceof Error ? error.message : 'Something went wrong. Please try again.');
 
   // Handle phone submission (Request OTP)
   const handleSendOtp = async (e: React.FormEvent) => {
@@ -47,7 +70,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
         body: JSON.stringify({ mobile: fullMobile }),
       });
 
-      const data = await response.json();
+      const data: { message?: string } = await response.json();
 
       if (!response.ok) {
         throw new Error(data.message || 'Failed to send OTP');
@@ -55,8 +78,8 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
 
       setAlert({ text: 'OTP sent! Please check your terminal/console.', type: 'success' });
       setStep('otp');
-    } catch (err: any) {
-      setAlert({ text: err.message || 'Something went wrong. Please try again.', type: 'error' });
+    } catch (error: unknown) {
+      setAlert({ text: getErrorMessage(error), type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -82,7 +105,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
         body: JSON.stringify({ mobile: fullMobile, otp }),
       });
 
-      const data = await response.json();
+      const data: AuthResponse = await response.json();
 
       if (!response.ok) {
         throw new Error(data.message || 'Invalid OTP code');
@@ -90,8 +113,8 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
 
       // Success callback
       onLoginSuccess(data);
-    } catch (err: any) {
-      setAlert({ text: err.message || 'OTP verification failed', type: 'error' });
+    } catch (error: unknown) {
+      setAlert({ text: getErrorMessage(error), type: 'error' });
     } finally {
       setLoading(false);
     }
