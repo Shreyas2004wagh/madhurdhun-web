@@ -43,12 +43,36 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
   const [alert, setAlert] = useState<{ text: string; type: 'error' | 'success' } | null>(null);
 
   const API_BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '');
-
-  if (!API_BASE) {
-    throw new Error('VITE_API_BASE_URL is not set');
-  }
+  const isApiConfigured = Boolean(API_BASE);
 
   const getErrorMessage = (error: unknown) => (error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+
+  if (!isApiConfigured) {
+    return (
+      <div className="flex justify-center items-center min-h-screen w-full relative bg-[radial-gradient(circle_at_top_left,#2c1a4d_0%,#0d0c15_100%)] overflow-hidden text-gray-200 font-sans p-4 box-border">
+        <div className="absolute rounded-full blur-[80px] opacity-15 pointer-events-none w-[300px] h-[300px] sm:w-[400px] sm:h-[400px] bg-purple-600 top-[-100px] left-[-100px] animate-float-1"></div>
+        <div className="absolute rounded-full blur-[80px] opacity-15 pointer-events-none w-[200px] h-[200px] sm:w-[300px] sm:h-[300px] bg-blue-500 bottom-[-50px] right-[-50px] animate-float-2"></div>
+
+        <div className="w-full max-w-[520px] p-8 sm:p-10 rounded-[24px] bg-slate-900/65 backdrop-blur-[20px] border border-amber-500/20 shadow-[0_20px_40px_rgba(0,0,0,0.5)] z-10 text-left relative animate-[fadeIn_0.4s_ease-in-out] m-4">
+          <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-amber-300 mb-3">
+            Configuration missing
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white mb-4">
+            VITE_API_BASE_URL is not set
+          </h1>
+          <p className="text-sm sm:text-base text-gray-300 leading-6 mb-4">
+            The login screen cannot reach the auth API until the client environment variable is configured.
+          </p>
+          <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-sm text-gray-300">
+            Add <code className="text-amber-300">VITE_API_BASE_URL</code> to <code className="text-amber-300">madhurdhun-client/.env</code>, for example:
+            <div className="mt-3 rounded-xl bg-black/30 border border-white/10 p-3 font-mono text-xs sm:text-sm text-emerald-300 overflow-x-auto">
+              VITE_API_BASE_URL=http://localhost:5000/api/auth
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Handle phone submission (Request OTP)
   const handleSendOtp = async (e: React.FormEvent) => {
