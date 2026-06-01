@@ -1,6 +1,7 @@
 import User from '../models/userModel.js';
 import Otp from '../models/otpModel.js';
 import jwt from 'jsonwebtoken';
+import { getRequiredEnv } from '../config/env.js';
 
 /**
  * @desc    Generate and send OTP (prints to console)
@@ -89,7 +90,7 @@ export const verifyOtp = async (req, res, next) => {
     // Generate JWT token
     const token = jwt.sign(
       { id: user._id, mobile: user.mobile },
-      process.env.JWT_SECRET || 'madhurdhun_secret_key_2026',
+      getRequiredEnv('JWT_SECRET'),
       { expiresIn: '30d' }
     );
 
